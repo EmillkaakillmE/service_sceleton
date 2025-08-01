@@ -26,7 +26,7 @@ DB_LOG=0                # Включить логирование БД
 - Клонировать репозиторий
 
 ```shell
-git clone https://wgit.breez.ru/microservices/service.b2b.git
+git clone https://wgit.breez.ru/microservices/service.skeleton.git
 ```
 
 - Установить зависимости
