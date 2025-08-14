@@ -1,5 +1,5 @@
 import client, { Connection, Channel } from 'amqplib';
-import { consumerConfig, QueueConfig } from '../config';
+import {consumerConfig, publisherConfig, QueueConfig, rmqConfig} from '../config';
 import { ConsumeMessage } from 'amqplib/properties';
 
 class RabbitMQConnection {
@@ -13,7 +13,7 @@ class RabbitMQConnection {
       console.log(`⌛️ Connecting to Rabbit-MQ Server`);
 
       this.connection = await client.connect(
-        `amqp://${consumerConfig.rmqUser}:${consumerConfig.rmqPass}@${consumerConfig.rmqHost}:${consumerConfig.rmqPort}`
+        `amqp://${rmqConfig.rmqUser}:${rmqConfig.rmqPass}@${rmqConfig.rmqHost}:${rmqConfig.rmqPort}`
       );
 
       console.log(`✅ Rabbit MQ Connection is ready`);
@@ -27,6 +27,29 @@ class RabbitMQConnection {
       console.error(error);
       console.error(`Not connected to MQ Server`);
     }
+  }
+
+  async publish (message: Record<string, any>, routingKey: string) {
+    if (!this.connection) {
+      await this.connect();
+    }
+
+    const publishChannel = await this.connection.createChannel();
+    await publishChannel.assertExchange(publisherConfig.exchange, 'topic', { durable: true });
+
+    const msg = Buffer.from(JSON.stringify(message));
+
+    publishChannel.publish(publisherConfig.exchange, routingKey, msg, {
+      persistent: true,
+      contentType: 'application/json'
+    })
+    console.log('JSON message published:', message);
+
+    setTimeout(() => {
+      publishChannel.close();
+      this.connection.close();
+    }, 500);
+
   }
 
   async consume(queue: QueueConfig) {
