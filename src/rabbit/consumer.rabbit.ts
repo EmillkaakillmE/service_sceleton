@@ -44,12 +44,6 @@ class RabbitMQConnection {
       contentType: 'application/json'
     })
     console.log('JSON message published:', message);
-
-    setTimeout(() => {
-      publishChannel.close();
-      this.connection.close();
-    }, 500);
-
   }
 
   async consume(queue: QueueConfig) {
